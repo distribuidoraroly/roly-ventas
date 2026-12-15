@@ -40,7 +40,7 @@ h1,h2,h3{font-family:var(--font-head);letter-spacing:-.01em}
 .nav.cta{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#1a0e04;font-weight:700;margin:6px 0 10px}
 .nav.cta:hover{filter:brightness(1.07);color:#1a0e04}
 .side .sp{flex:1}
-main{margin-left:var(--side);padding:28px 32px 60px;max-width:1380px}
+main{margin-left:var(--side);padding:28px 32px 60px;max-width:1640px}
 .top{display:none}
 .bnav{display:none}
 .ph{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:22px}
@@ -117,7 +117,7 @@ label.f{display:block;font-size:12px;color:var(--muted);font-weight:600;text-tra
 .pbar i{display:block;height:100%;background:var(--orange);border-radius:9px}
 /* builder */
 .builder>*{min-width:0}
-.builder{display:grid;grid-template-columns:1fr 410px;gap:18px;align-items:start}
+.builder{display:grid;grid-template-columns:minmax(0,1fr) clamp(440px,38vw,580px);gap:20px;align-items:start}
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:14px}
 .pcard{display:flex;align-items:center;gap:12px;padding:10px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);text-align:left;position:relative;transition:.15s;width:100%}
 .pcard:hover{border-color:var(--orange)}
@@ -130,21 +130,25 @@ label.f{display:block;font-size:12px;color:var(--muted);font-weight:600;text-tra
 .tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--bg3);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-left:6px;vertical-align:middle}
 .tag.kg{background:rgba(240,112,32,.14);color:var(--orange2)}
 .cartwrap{position:sticky;top:20px}
-.cart{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 40px);overflow-y:auto}
+.cart{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 40px);overflow-y:auto}
 .cart-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cart-h h3{font-size:18px}
 .cliBtn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;background:var(--bg);border:1px dashed var(--border-strong);border-radius:var(--radius-sm);text-align:left}
 .cliBtn:hover{border-color:var(--orange)}
 .cliBtn small{display:block;color:var(--muted);font-size:12px}
-.line{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px}
-.line .h{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:14px;line-height:1.3}
+.line{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px}
+.cartbtns{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
+.cartbtns .btn{flex-direction:column;gap:2px;line-height:1.2}
+.cartbtns small{font-size:11px;font-weight:500;opacity:.7}
+.cartbtns .btn.pri{flex-direction:row;gap:8px}
+.line .h{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px;line-height:1.3}
 .line .x{color:var(--muted);padding:2px;margin:-2px}
 .line .x:hover{color:var(--danger)}
 .line .c{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
 .line .c .t{margin-left:auto;font-weight:700;color:var(--orange2)}
 .mini{display:flex;flex-direction:column;gap:2px}
 .mini small{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
-.mini .inp{padding:6px 8px;font-size:14px;width:84px;text-align:right}
+.mini .inp{padding:8px 10px;font-size:15px;width:104px;text-align:right}
 .step{display:flex;align-items:center;border:1px solid var(--border-strong);border-radius:var(--radius-sm);overflow:hidden;background:var(--bg2)}
 .step button{width:32px;height:34px;font-size:18px;font-weight:700;color:var(--orange2)}
 .step button:hover{background:var(--bg3)}
@@ -187,7 +191,7 @@ label.f{display:block;font-size:12px;color:var(--muted);font-weight:600;text-tra
 #print{display:none}
 /* responsive */
 @media(max-width:1180px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.grid3,.grid2.eq{grid-template-columns:1fr}}
-@media(max-width:1000px){
+@media(max-width:1100px){
  .builder{grid-template-columns:1fr}
  .cartwrap{position:fixed;inset:0;z-index:60;background:var(--bg);transform:translateY(100%);transition:transform .28s;padding:0}
  .cartwrap.open{transform:none}
@@ -401,6 +405,7 @@ function updateStatus(){
 addEventListener('online',updateStatus);addEventListener('offline',updateStatus);
 
 /* ---------- cálculos ---------- */
+const fv=o=>o.fechaCierre||o.fecha;
 const lineTotal=i=>Math.round(i.precio*i.qty*(1-(i.desc||0)/100));
 function totals(o){
   const sub=o.items.reduce((a,i)=>a+lineTotal(i),0);
@@ -415,10 +420,10 @@ const getClient=id=>DB.clients.find(c=>c.id===id);
 const getOrder=id=>DB.orders.find(o=>o.id===id);
 const cliName=o=>(getClient(o.clientId)?.nombre)||o.clientName||'Consumidor final';
 const numStr=o=>'#'+String(o.num).padStart(4,'0');
-const clientDebt=(cid,exclude)=>DB.orders.filter(o=>o.clientId===cid&&o.id!==exclude).reduce((a,o)=>a+Math.max(0,totals(o).saldo),0);
+const clientDebt=(cid,exclude)=>DB.orders.filter(o=>o.clientId===cid&&o.id!==exclude&&o.tipo==='venta').reduce((a,o)=>a+Math.max(0,totals(o).saldo),0);
 function applyToDebt(cid,amount,metodo,exclude){
   let left=amount,applied=0;
-  const list=DB.orders.filter(o=>o.clientId===cid&&o.id!==exclude&&totals(o).saldo>0).sort((a,b)=>a.createdAt-b.createdAt);
+  const list=DB.orders.filter(o=>o.clientId===cid&&o.id!==exclude&&o.tipo==='venta'&&totals(o).saldo>0).sort((a,b)=>a.createdAt-b.createdAt);
   for(const o of list){if(left<=0)break;const s=totals(o).saldo;const m=Math.min(s,left);addPayment(o,m,metodo);left-=m;applied+=m}
   return applied;
 }
@@ -456,25 +461,27 @@ function render(){
 function vInicio(){
   const td=today(),mes=td.slice(0,7);
   const T=DB.orders.map(o=>({o,t:totals(o)}));
-  const hoy=T.filter(x=>x.o.fecha===td),delMes=T.filter(x=>x.o.fecha.startsWith(mes));
+  const V=T.filter(x=>x.o.tipo==='venta');
+  const hoy=V.filter(x=>fv(x.o)===td),delMes=V.filter(x=>fv(x.o).startsWith(mes));
   const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
-  const porCobrar=sum(T,x=>Math.max(0,x.t.saldo));
+  const porCobrar=sum(V,x=>Math.max(0,x.t.saldo));
   const cobradoHoy=DB.orders.reduce((s,o)=>s+o.payments.filter(p=>p.fecha===td).reduce((a,p)=>a+p.monto,0),0);
   const deudores=DB.clients.map(c=>({c,d:clientDebt(c.id)})).filter(x=>x.d>0).sort((a,b)=>b.d-a.d);
-  const days=[...Array(7)].map((_,i)=>{const f=addDays(td,i-6);return{f,v:sum(T.filter(x=>x.o.fecha===f),x=>x.t.total)}});
+  const days=[...Array(7)].map((_,i)=>{const f=addDays(td,i-6);return{f,v:sum(V.filter(x=>fv(x.o)===f),x=>x.t.total)}});
   const mx=Math.max(1,...days.map(d=>d.v));
   const since=addDays(td,-30),agg={};
-  DB.orders.filter(o=>o.fecha>=since).forEach(o=>o.items.forEach(i=>{const a=agg[i.nombre]||(agg[i.nombre]={n:i.nombre,v:0,q:0,w:i.porPeso});a.v+=lineTotal(i);a.q+=i.qty}));
+  DB.orders.filter(o=>o.tipo==='venta'&&fv(o)>=since).forEach(o=>o.items.forEach(i=>{const a=agg[i.nombre]||(agg[i.nombre]={n:i.nombre,v:0,q:0,w:i.porPeso});a.v+=lineTotal(i);a.q+=i.qty}));
   const top=Object.values(agg).sort((a,b)=>b.v-a.v).slice(0,6),tmx=Math.max(1,...top.map(t=>t.v));
-  const entregas=DB.orders.filter(o=>o.tipo==='pedido'&&!o.entregado).sort((a,b)=>(a.entrega||'9').localeCompare(b.entrega||'9')).slice(0,5);
+  const abiertos=DB.orders.filter(o=>o.tipo==='pedido').sort((a,b)=>(a.entrega||'9').localeCompare(b.entrega||'9'));
+  const abTotal=abiertos.reduce((s,o)=>s+totals(o).total,0);
   const ult=[...DB.orders].sort((a,b)=>b.createdAt-a.createdAt).slice(0,6);
   const h=new Date().getHours();const sal=h<12?'Buen día':h<20?'Buenas tardes':'Buenas noches';
   const long=new Date().toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
   q('#app').innerHTML=`
   <div class="ph"><div><h1>${sal} 👋</h1><p>${long.charAt(0).toUpperCase()+long.slice(1)}</p></div><button class="btn pri" onclick="A.go('nuevo')">${ic('plus')}Nuevo pedido</button></div>
   <div class="kpis">
-   <div class="card kpi"><small>Vendido hoy</small><b class="num">${money(sum(hoy,x=>x.t.total))}</b><span>${hoy.length} ${hoy.length===1?'pedido':'pedidos'}</span></div>
-   <div class="card kpi"><small>Vendido en el mes</small><b class="num">${money(sum(delMes,x=>x.t.total))}</b><span>${delMes.length} pedidos</span></div>
+   <div class="card kpi"><small>Vendido hoy</small><b class="num">${money(sum(hoy,x=>x.t.total))}</b><span>${hoy.length} ${hoy.length===1?'venta':'ventas'}</span></div>
+   <div class="card kpi"><small>Vendido en el mes</small><b class="num">${money(sum(delMes,x=>x.t.total))}</b><span>${delMes.length} ventas</span></div>
    <div class="card kpi"><small>Cobrado hoy</small><b class="num" style="color:var(--success)">${money(cobradoHoy)}</b><span>ingresos del día</span></div>
    <div class="card kpi hot" onclick="A.go('pedidos');ui.fest='deuda';render()" style="cursor:pointer"><small>Por cobrar</small><b class="num">${money(porCobrar)}</b><span>${deudores.length} ${deudores.length===1?'cliente debe':'clientes deben'}</span></div>
   </div>
@@ -483,12 +490,13 @@ function vInicio(){
    <div class="card"><h3>Lo más vendido <small class="muted" style="font-family:var(--font-body);font-weight:400">30 días</small></h3>${top.length?top.map((t,i)=>`<div class="li" style="cursor:default"><span class="rank">${i+1}</span><div style="flex:1;min-width:0"><div class="t" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.n)}</div><div class="pbar"><i style="width:${t.v/tmx*100}%"></i></div></div><div class="r"><b class="num">${money(t.v)}</b></div></div>`).join(''):'<div class="empty">Todavía no hay ventas</div>'}</div>
   </div>
   <div class="grid3">
-   <div class="card"><h3>Pedidos para entregar</h3>${entregas.length?entregas.map(o=>`<div class="li" onclick="A.openOrder(${o.id})"><div><div class="t">${esc(cliName(o))}</div><div class="s">${o.entrega?(o.entrega===td?'Hoy':o.entrega<td?'<span style="color:#f58a89">Atrasado · '+fmtDate(o.entrega)+'</span>':fmtDate(o.entrega)):'Sin fecha'} · ${o.items.length} ítems</div></div><div class="r"><button class="btn sm" onclick="event.stopPropagation();A.deliver(${o.id})">${ic('check')}Entregado</button></div></div>`).join(''):'<div class="empty">Nada pendiente de entrega 🎉</div>'}</div>
+   <div class="card"><h3>Pedidos abiertos <span class="muted" style="font-family:var(--font-body);font-weight:500;font-size:13px">${abiertos.length} · ${money(abTotal)}</span></h3>${abiertos.length?abiertos.slice(0,6).map(o=>`<div class="li" onclick="A.openOrder(${o.id})"><div style="min-width:0"><div class="t">${numStr(o)} · ${esc(cliName(o))}</div><div class="s">${o.entrega?(o.entrega===td?'Entrega hoy':o.entrega<td?'<span style="color:#f58a89">Atrasado · '+fmtDate(o.entrega)+'</span>':'Entrega '+fmtDate(o.entrega)):'Sin fecha'} · ${money(totals(o).total)}</div></div><div class="r"><button class="btn sm" onclick="event.stopPropagation();A.closeOrder(${o.id})">${ic('check')}Cerrar</button></div></div>`).join(''):'<div class="empty">No hay pedidos abiertos</div>'}</div>
    <div class="card"><h3>Quién me debe</h3>${deudores.length?deudores.slice(0,5).map(x=>`<div class="li" onclick="A.openClient(${x.c.id})"><div><div class="t">${esc(x.c.nombre)}</div><div class="s">${esc(x.c.tel||'sin teléfono')}</div></div><div class="r"><b class="num" style="color:#f58a89">${money(x.d)}</b></div></div>`).join(''):'<div class="empty">Nadie debe nada ✅</div>'}</div>
-   <div class="card"><h3>Últimos pedidos <button class="btn ghost sm" onclick="A.go('pedidos')">Ver todos</button></h3>${ult.length?ult.map(o=>{const t=totals(o);return`<div class="li" onclick="A.openOrder(${o.id})"><div style="min-width:0"><div class="t">${numStr(o)} · ${esc(cliName(o))}</div><div class="s">${fmtDate(o.fecha)} · ${o.tipo==='venta'?'Venta':'Pedido'}</div></div><div class="r"><b class="num">${money(t.total)}</b>${stBadge(statusOf(t))}</div></div>`}).join(''):'<div class="empty">Sin pedidos aún</div>'}</div>
+   <div class="card"><h3>Últimos pedidos <button class="btn ghost sm" onclick="A.go('pedidos')">Ver todos</button></h3>${ult.length?ult.map(o=>{const t=totals(o);return`<div class="li" onclick="A.openOrder(${o.id})"><div style="min-width:0"><div class="t">${numStr(o)} · ${esc(cliName(o))}</div><div class="s">${fmtDate(fv(o))} · ${o.tipo==='venta'?'Venta':'Pedido abierto'}</div></div><div class="r"><b class="num">${money(t.total)}</b>${o.tipo==='venta'?stBadge(statusOf(t)):'<span class="badge warn">Abierto</span>'}</div></div>`}).join(''):'<div class="empty">Sin pedidos aún</div>'}</div>
   </div>`;
 }
-A.deliver=id=>{const o=getOrder(id);o.entregado=true;save();toast('Marcado como entregado');render();if(q('#modal').innerHTML)A.openOrder(id)};
+A.closeOrder=async id=>{const o=getOrder(id);if(!o)return;if(!await confirmDlg(`¿Cerrar el pedido ${numStr(o)} y pasarlo a venta?`,'Cerrar y pasar a venta',false))return;o.tipo='venta';o.fechaCierre=today();o.entregado=true;save();toast(`Pedido ${numStr(o)} cerrado: ahora es una venta`);render();if(q('#modal').innerHTML)A.openOrder(id)};
+A.reopenOrder=async id=>{const o=getOrder(id);if(!o)return;if(!await confirmDlg(`¿Reabrir la venta ${numStr(o)}? Vuelve a ser un pedido abierto.`,'Reabrir',false))return;o.tipo='pedido';o.fechaCierre='';o.entregado=false;save();toast('Pedido reabierto');render();A.openOrder(id)};
 
 /* ---------- NUEVO PEDIDO ---------- */
 function newDraft(){return{id:null,num:null,tipo:'pedido',clientId:null,items:[],dtoTipo:'%',dto:0,pago:'',pagoAuto:false,metodo:'Efectivo',aplicarDeuda:true,nota:'',entrega:addDays(today(),1),payments:[],entregado:false}}
@@ -550,7 +558,7 @@ function renderCart(){
   const cl=d.clientId?getClient(d.clientId):null,debt=cl?clientDebt(cl.id,d.id):0;
   el.innerHTML=`
   <div class="cart-h"><h3>${d.id?'Pedido '+numStr(d):'Pedido actual'}</h3>
-   <div style="display:flex;gap:8px;align-items:center"><div class="seg"><button class="${d.tipo==='pedido'?'on':''}" onclick="A.setTipo('pedido')">Pedido</button><button class="${d.tipo==='venta'?'on':''}" onclick="A.setTipo('venta')">Venta</button></div>
+   <div style="display:flex;gap:8px;align-items:center"><span class="badge ${d.tipo==='venta'?'ok':'warn'}">${d.tipo==='venta'?'Venta cerrada':'Pedido abierto'}</span>
    <button class="btn ghost sm xclose" onclick="A.openCart(false)" aria-label="Cerrar">${ic('x')}</button></div></div>
   <button class="cliBtn" onclick="A.pickClient()">${ic('user')}<div><b>${cl?esc(cl.nombre):'Consumidor final'}</b><small>${cl?(debt>0?'Debe '+money(debt):'Al día')+(cl.tel?' · '+esc(cl.tel):''):'Tocá para elegir o crear un cliente'}</small></div></button>
   <div id="lines">${d.items.length?d.items.map((i,k)=>lineHTML(i,k)).join(''):`<div class="empty">${ic('bag')}<div>Todavía no agregaste productos</div></div>`}</div>
@@ -564,7 +572,8 @@ function renderCart(){
    <div class="kgq" style="margin-top:8px"><button onclick="A.payQuick('all')">Pagó todo</button><button onclick="A.payQuick('half')">La mitad</button><button onclick="A.payQuick('none')">Sin pago (fiado)</button></div>
    <div id="payinfo"></div></div>
   ${d.tipo==='pedido'?`<div class="row2"><div><label class="f">Entrega</label><input class="inp" type="date" value="${d.entrega||''}" onchange="ui.draft.entrega=this.value"></div><div><label class="f">Nota</label><input class="inp" placeholder="Opcional" value="${esc(d.nota)}" oninput="ui.draft.nota=this.value"></div></div>`:`<div><label class="f">Nota</label><input class="inp" placeholder="Opcional" value="${esc(d.nota)}" oninput="ui.draft.nota=this.value"></div>`}
-  <button class="btn pri big" onclick="A.saveOrder()">${ic('check')}${d.id?'Guardar cambios':d.tipo==='venta'?'Registrar venta':'Guardar pedido'}</button>`:''}`;
+  ${d.id&&d.tipo==='venta'?`<button class="btn pri big" onclick="A.saveOrder()">${ic('check')}Guardar cambios</button>`
+  :`<div class="cartbtns"><button class="btn big" onclick="A.saveOrder()">${d.id?'Guardar cambios':'Guardar pedido'}<small>queda abierto</small></button><button class="btn pri big" onclick="A.saveOrder(true)">${ic('check')}Cerrar y pasar a venta</button></div>`}`:''}`;
   refreshSummary();
 }
 function lineHTML(i,k){
@@ -617,14 +626,16 @@ A.pickClient=(s='')=>{
 A._pcs=v=>{clearTimeout(A._pt);A._pt=setTimeout(()=>{A.pickClient(v);const i=q('#modal input');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},180)};
 A.setClient=id=>{ui.draft.clientId=id;ui.draft.aplicarDeuda=true;closeModal();renderCart()};
 
-A.saveOrder=()=>{
+A.saveOrder=(close=false)=>{
   const d=ui.draft,c=calcDraft();
   d.items=d.items.filter(i=>i.qty>0);
   if(!d.items.length){toast('Agregá al menos un producto');return}
   const cl=d.clientId?getClient(d.clientId):null;
   let o;
-  if(d.id){o=getOrder(d.id)}else{o={id:newId(),num:nextNum(),createdAt:Date.now(),fecha:today(),payments:[],entregado:d.tipo==='venta'};DB.orders.push(o)}
-  Object.assign(o,{tipo:d.tipo,clientId:d.clientId,clientName:cl?cl.nombre:'',items:JSON.parse(JSON.stringify(d.items)),dtoTipo:d.dtoTipo,dto:d.dto,nota:d.nota,entrega:d.tipo==='pedido'?d.entrega:''});
+  if(d.id){o=getOrder(d.id)}else{o={id:newId(),num:nextNum(),createdAt:Date.now(),fecha:today(),payments:[],entregado:false};DB.orders.push(o)}
+  const tipo=close?'venta':d.tipo;
+  if(tipo==='venta'&&o.tipo!=='venta'){o.fechaCierre=today();o.entregado=true}
+  Object.assign(o,{tipo,clientId:d.clientId,clientName:cl?cl.nombre:'',items:JSON.parse(JSON.stringify(d.items)),dtoTipo:d.dtoTipo,dto:d.dto,nota:d.nota,entrega:tipo==='pedido'?d.entrega:''});
   if(c.apply>0)addPayment(o,c.apply,d.metodo);
   let msgExtra='';
   if(c.toDebt>0&&d.clientId){const ap=applyToDebt(d.clientId,c.toDebt,d.metodo,o.id);if(ap)msgExtra=`Se aplicaron ${money(ap)} a la deuda anterior.`}
@@ -632,7 +643,7 @@ A.saveOrder=()=>{
   const t=totals(o);ui.draft=newDraft();ui.cartOpen=false;ui.qs='';
   render();
   modal(`<div style="text-align:center;padding:6px 0 4px"><div style="width:58px;height:58px;border-radius:50%;background:rgba(63,178,127,.16);color:var(--success);display:flex;align-items:center;justify-content:center;margin:0 auto 12px"><svg class="ic" style="width:30px;height:30px"><use href="#i-check"/></svg></div>
-  <h2>${o.tipo==='venta'?'Venta':'Pedido'} ${numStr(o)} guardado</h2><p class="muted">${esc(cliName(o))} · ${money(t.total)}</p><div style="margin:10px 0">${stBadge(statusOf(t))}</div>
+  <h2>${o.tipo==='venta'?'Venta':'Pedido'} ${numStr(o)} ${close?'cerrada':'guardado'}</h2>${o.tipo==='pedido'?'<p class="muted" style="font-size:13px">Queda abierto. Cuando lo termines, lo cerrás y pasa a venta.</p>':''}<p class="muted">${esc(cliName(o))} · ${money(t.total)}</p><div style="margin:10px 0">${stBadge(statusOf(t))}</div>
   ${t.saldo>0?`<p style="color:var(--warn);font-weight:600">Saldo pendiente: ${money(t.saldo)}</p>`:''}${c.vuelto>0?`<p style="color:var(--success);font-weight:600">Vuelto a dar: ${money(c.vuelto)}</p>`:''}${msgExtra?`<p class="muted" style="font-size:13px">${msgExtra}</p>`:''}</div>
   <div class="mf" style="justify-content:center"><button class="btn pri" onclick="A.printOrder(${o.id})">${ic('print')}Imprimir / Guardar PDF</button><button class="btn" onclick="A.openOrder(${o.id})">Ver detalle</button><button class="btn" onclick="closeModal()">Nuevo pedido</button></div>`);
 };
@@ -640,10 +651,10 @@ A.saveOrder=()=>{
 /* ---------- PEDIDOS ---------- */
 function vPedidos(){
   const T=DB.orders.map(o=>({o,t:totals(o)}));
-  const cnt=k=>k==='todos'?T.length:k==='deuda'?T.filter(x=>x.t.saldo>0).length:T.filter(x=>statusOf(x.t)===k).length;
+  const cnt=k=>k==='todos'?T.length:k==='deuda'?T.filter(x=>x.o.tipo==='venta'&&x.t.saldo>0).length:T.filter(x=>statusOf(x.t)===k).length;
   q('#app').innerHTML=`<div class="ph"><div><h1>Pedidos y ventas</h1><p>${T.length} registrados</p></div><button class="btn pri" onclick="A.go('nuevo')">${ic('plus')}Nuevo pedido</button></div>
   <div class="toolbar"><div class="searchbox">${ic('search')}<input class="inp" placeholder="Buscar por cliente o número…" value="${esc(ui.fq)}" oninput="ui.fq=this.value;listPedidos()"></div>
-  <div class="seg"><button class="${ui.ftipo==='todos'?'on':''}" onclick="ui.ftipo='todos';vPedidos()">Todos</button><button class="${ui.ftipo==='pedido'?'on':''}" onclick="ui.ftipo='pedido';vPedidos()">Pedidos</button><button class="${ui.ftipo==='venta'?'on':''}" onclick="ui.ftipo='venta';vPedidos()">Ventas</button></div></div>
+  <div class="seg"><button class="${ui.ftipo==='todos'?'on':''}" onclick="ui.ftipo='todos';vPedidos()">Todos</button><button class="${ui.ftipo==='pedido'?'on':''}" onclick="ui.ftipo='pedido';vPedidos()">Abiertos</button><button class="${ui.ftipo==='venta'?'on':''}" onclick="ui.ftipo='venta';vPedidos()">Ventas</button></div></div>
   <div class="chips" style="margin-bottom:14px">${[['todos','Todos'],['deuda','Con deuda'],['pendiente','Pendientes'],['parcial','Pago parcial'],['pagado','Pagados']].map(([k,l])=>`<button class="chip ${ui.fest===k?'on':''}" onclick="ui.fest='${k}';vPedidos()">${l} · ${cnt(k)}</button>`).join('')}</div>
   <div class="card" style="padding:6px 8px" id="plistOrders"></div>`;
   listPedidos();
@@ -652,23 +663,22 @@ function listPedidos(){
   const s=ui.fq.trim().toLowerCase();
   let L=DB.orders.map(o=>({o,t:totals(o)})).filter(x=>{
     if(ui.ftipo!=='todos'&&x.o.tipo!==ui.ftipo)return false;
-    if(ui.fest==='deuda'&&x.t.saldo<=0)return false;
+    if(ui.fest==='deuda'&&(x.t.saldo<=0||x.o.tipo!=='venta'))return false;
     if(['pendiente','parcial','pagado'].includes(ui.fest)&&statusOf(x.t)!==ui.fest)return false;
     if(s&&!(cliName(x.o).toLowerCase().includes(s)||numStr(x.o).includes(s.replace('#',''))))return false;return true}).sort((a,b)=>b.o.createdAt-a.o.createdAt);
-  q('#plistOrders').innerHTML=L.length?`<table class="tbl stack"><thead><tr><th>N°</th><th>Fecha</th><th>Cliente</th><th>Tipo</th><th class="r">Total</th><th class="r">Saldo</th><th>Estado</th></tr></thead><tbody>${L.map(({o,t})=>`<tr class="click" onclick="A.openOrder(${o.id})"><td data-l="N°"><b>${numStr(o)}</b></td><td data-l="Fecha">${fmtDate(o.fecha)}</td><td data-l="Cliente">${esc(cliName(o))}</td><td data-l="Tipo">${o.tipo==='venta'?'Venta':'Pedido'}${o.tipo==='pedido'&&!o.entregado?' <span class="tag kg">por entregar</span>':''}</td><td class="r num" data-l="Total"><b>${money(t.total)}</b></td><td class="r num" data-l="Saldo" style="${t.saldo>0?'color:#f58a89;font-weight:700':''}">${t.saldo>0?money(t.saldo):'—'}</td><td data-l="Estado">${stBadge(statusOf(t))}</td></tr>`).join('')}</tbody></table>`:`<div class="empty">${ic('list')}<div>No hay pedidos con ese filtro</div></div>`;
+  q('#plistOrders').innerHTML=L.length?`<table class="tbl stack"><thead><tr><th>N°</th><th>Fecha</th><th>Cliente</th><th>Tipo</th><th class="r">Total</th><th class="r">Saldo</th><th>Estado</th></tr></thead><tbody>${L.map(({o,t})=>`<tr class="click" onclick="A.openOrder(${o.id})"><td data-l="N°"><b>${numStr(o)}</b></td><td data-l="Fecha">${fmtDate(fv(o))}</td><td data-l="Cliente">${esc(cliName(o))}</td><td data-l="Tipo">${o.tipo==='venta'?'<span class="badge ok">Venta</span>':'<span class="badge warn">Pedido abierto</span>'}</td><td class="r num" data-l="Total"><b>${money(t.total)}</b></td><td class="r num" data-l="Saldo" style="${t.saldo>0?'color:#f58a89;font-weight:700':''}">${t.saldo>0?money(t.saldo):'—'}</td><td data-l="Estado">${stBadge(statusOf(t))}</td></tr>`).join('')}</tbody></table>`:`<div class="empty">${ic('list')}<div>No hay pedidos con ese filtro</div></div>`;
 }
 A.openOrder=id=>{
   const o=getOrder(id);if(!o)return;const t=totals(o),st=statusOf(t),cl=getClient(o.clientId);
   const msg=`Hola ${cliName(o)}! Te paso el detalle de tu ${o.tipo==='venta'?'compra':'pedido'} ${numStr(o)} de ${DB.cfg.negocio}: total ${money(t.total)}${t.saldo>0?`, saldo pendiente ${money(t.saldo)}`:' (pagado)'}. ¡Gracias!`;
   modal(`<div class="mh"><div><h2>${o.tipo==='venta'?'Venta':'Pedido'} ${numStr(o)}</h2><p class="muted">${fmtDate(o.fecha)} · ${esc(cliName(o))}</p></div><button class="btn ghost sm" onclick="closeModal()">${ic('x')}</button></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${stBadge(st)}${o.tipo==='pedido'?(o.entregado?'<span class="badge ok">Entregado</span>':`<span class="badge neu">Entrega ${o.entrega?fmtDate(o.entrega):'sin fecha'}</span>`):''}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${stBadge(st)}${o.tipo==='pedido'?`<span class="badge warn">Pedido abierto</span><span class="badge neu">Entrega ${o.entrega?fmtDate(o.entrega):'sin fecha'}</span>`:`<span class="badge ok">Venta cerrada ${fmtDate(fv(o))}</span>`}</div>
   <div class="card" style="padding:4px 14px;margin-bottom:14px">${o.items.map(i=>`<div class="li" style="cursor:default"><div style="min-width:0"><div class="t" style="font-weight:500">${esc(i.nombre)}</div><div class="s">${fmtQty(i)} × ${money(i.precio)}${i.porPeso?'/kg':''}${i.desc?` · −${i.desc}%`:''}</div></div><div class="r"><b class="num">${money(lineTotal(i))}</b></div></div>`).join('')}</div>
   <div class="sumbox" style="border:0;padding:0"><div class="sumrow"><span>Subtotal</span><span class="num">${money(t.sub)}</span></div>${t.d?`<div class="sumrow"><span>Descuento</span><span class="num">− ${money(t.d)}</span></div>`:''}<div class="sumrow tot"><span>Total</span><span class="num">${money(t.total)}</span></div><div class="sumrow"><span>Pagado</span><span class="num" style="color:var(--success)">${money(t.paid)}</span></div><div class="sumrow" style="font-weight:700;color:${t.saldo>0?'#f58a89':'var(--success)'}"><span>${t.saldo>0?'Saldo pendiente':t.saldo<0?'A favor del cliente':'Saldo'}</span><span class="num">${money(Math.abs(t.saldo))}</span></div></div>
   ${o.payments.length?`<h3 style="margin:16px 0 4px;font-size:14px">Pagos registrados</h3>${o.payments.map(p=>`<div class="li" style="cursor:default;padding:7px 0"><div><div class="t" style="font-weight:500">${money(p.monto)}</div><div class="s">${fmtDate(p.fecha)} · ${esc(p.metodo)}</div></div><div class="r"><button class="btn ghost sm" onclick="A.rmPay(${o.id},${p.id})" aria-label="Quitar pago">${ic('trash')}</button></div></div>`).join('')}`:''}
   ${t.saldo>0?`<div style="margin-top:14px;padding:12px;background:var(--bg);border-radius:var(--radius-sm)"><label class="f">Registrar pago</label><div style="display:flex;gap:8px"><input class="inp" id="npay" inputmode="decimal" placeholder="${money(t.saldo)}"><select class="inp" id="nmet" style="width:140px">${METODOS.map(m=>`<option>${m}</option>`).join('')}</select></div><div class="kgq" style="margin-top:8px"><button onclick="q('#npay').value='${t.saldo}'">Todo el saldo</button><button onclick="q('#npay').value='${Math.round(t.saldo/2)}'">La mitad</button></div><button class="btn pri" style="margin-top:10px;width:100%" onclick="A.payOrder(${o.id})">Cobrar</button></div>`:''}
   ${o.nota?`<p class="muted" style="margin-top:12px;font-size:13px">📝 ${esc(o.nota)}</p>`:''}
-  <div class="mf" style="justify-content:flex-start"><button class="btn pri" onclick="A.printOrder(${o.id})">${ic('print')}Imprimir / PDF</button>
-   ${o.tipo==='pedido'&&!o.entregado?`<button class="btn" onclick="A.deliver(${o.id})">${ic('check')}Entregado</button>`:''}
+  <div class="mf" style="justify-content:flex-start">${o.tipo==='pedido'?`<button class="btn pri" onclick="A.closeOrder(${o.id})">${ic('check')}Cerrar y pasar a venta</button><button class="btn" onclick="A.printOrder(${o.id})">${ic('print')}Imprimir / PDF</button>`:`<button class="btn pri" onclick="A.printOrder(${o.id})">${ic('print')}Imprimir / PDF</button><button class="btn" onclick="A.reopenOrder(${o.id})">Reabrir pedido</button>`}
    <button class="btn" onclick="A.editOrder(${o.id})">${ic('edit')}Editar</button>
    ${cl&&cl.tel?`<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="${wa(cl.tel,msg)}">${ic('chat')}WhatsApp</a>`:''}
    <button class="btn danger" onclick="A.delOrder(${o.id})">${ic('trash')}Eliminar</button></div>`,'wide');
