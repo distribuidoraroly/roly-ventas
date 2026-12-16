@@ -370,7 +370,9 @@ function applyChanges(col,changes){
 const gate=h=>{const g=q('#gate');g.style.display=h?'flex':'none';g.innerHTML=h||''};
 const gateCard=(inner)=>`<div class="gcard"><img src="${LOGO}" alt="Roly Distribuidora">${inner}</div>`;
 let gateTimer;
-function showLogin(msg=''){clearTimeout(gateTimer);gate(gateCard(`<h2>Ventas y pedidos</h2><p class="muted">Entrá con tu cuenta de Google para ver tus datos en cualquier dispositivo.</p><button class="btn pri big" onclick="A.login()">Entrar con Google</button>${msg?`<p class="gerr">${msg}</p>`:''}`))}
+const CLAVE_EMAIL='clave@roly-ventas.firebaseapp.com';
+function showLogin(msg=''){clearTimeout(gateTimer);gate(gateCard(`<h2>Ventas y pedidos</h2><p class="muted">Poné la clave para entrar.</p><form style="width:100%;display:flex;flex-direction:column;gap:10px" onsubmit="event.preventDefault();A.loginClave()"><input type="text" name="username" autocomplete="username" value="${CLAVE_EMAIL}" hidden><input class="inp" id="clave" type="password" autocomplete="current-password" autocapitalize="off" placeholder="Clave" aria-label="Clave" required style="text-align:center"><button class="btn pri big" id="claveBtn">Entrar</button></form>${msg?`<p class="gerr" role="alert">${msg}</p>`:''}<button class="btn ghost sm" onclick="A.login()">Entrar con Google</button>`));const i=q('#clave');if(i)i.focus()}
+A.loginClave=async()=>{const v=q('#clave').value,b=q('#claveBtn');if(!v)return;b.disabled=true;try{await CLOUD.loginClave(CLAVE_EMAIL,v)}catch(e){const c=e.code||'';showLogin(/wrong-password|invalid-credential|user-not-found|invalid-login/.test(c)?'Clave incorrecta.':c==='auth/too-many-requests'?'Demasiados intentos. Esperá unos minutos.':c==='auth/network-request-failed'?'Sin internet. Probá de nuevo.':'No se pudo entrar ('+(c||e.message)+').')}};
 function showLoading(){gate(gateCard(`<p class="muted">Cargando tus datos…</p><div class="spin"></div>`));clearTimeout(gateTimer);gateTimer=setTimeout(()=>{if(!cloudUp)gate(gateCard(`<p class="gerr">No se pudo conectar. Revisá tu internet e intentá de nuevo.</p><button class="btn" onclick="location.reload()">Reintentar</button>`))},12000)}
 A.login=async()=>{try{await CLOUD.login()}catch(e){showLogin('No se pudo entrar ('+(e.code||e.message)+'). Probá de nuevo.')}};
 A.logout=async()=>{if(!await confirmDlg('¿Cerrar sesión en este dispositivo?','Cerrar sesión',false))return;doSave();await CLOUD.logout()};
@@ -384,7 +386,7 @@ function startApp(u){
     if(!first[col]){first[col]=1;if(Object.keys(first).length===4)onReady();return}
     if(cloudUp){catalogSync();if(!meta.local)softRender()}
   },err=>{
-    if(err&&err.code==='permission-denied'){cloudUp=false;if(CLOUD.stop)CLOUD.stop();gate(gateCard(`<h2>Sin acceso</h2><p class="muted">El Gmail <b>${esc(u.email)}</b> no está autorizado para usar esta app.</p><button class="btn" onclick="CLOUD.logout()">Entrar con otra cuenta</button>`))}
+    if(err&&err.code==='permission-denied'){cloudUp=false;if(CLOUD.stop)CLOUD.stop();gate(gateCard(`<h2>Sin acceso</h2><p class="muted">La cuenta <b>${esc(u.email)}</b> no está autorizada para usar esta app.</p><button class="btn" onclick="CLOUD.logout()">Entrar con otra cuenta</button>`))}
     else console.error(err);
   });
 }
@@ -818,7 +820,7 @@ A.delProduct=async id=>{if(!await confirmDlg('¿Eliminar este producto del lista
 function vAjustes(){
   const C=DB.cfg;
   q('#app').innerHTML=`<div class="ph"><div><h1>Ajustes</h1><p>Datos del comprobante y respaldo.</p></div></div>
-  <div class="card" style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0 0 4px">Cuenta</h3><div class="muted" style="font-size:14px">${esc(user?.email||'')}</div><div id="syncb" class="syncb" style="padding:6px 0 0"></div></div><button class="btn" onclick="A.logout()">Cerrar sesión</button></div>
+  <div class="card" style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0 0 4px">Cuenta</h3><div class="muted" style="font-size:14px">${esc(user?.email===CLAVE_EMAIL?'Entraste con la clave':user?.email||'')}</div><div id="syncb" class="syncb" style="padding:6px 0 0"></div></div><button class="btn" onclick="A.logout()">Cerrar sesión</button></div>
   <div class="grid2 eq">
   <div class="card"><h3>Datos del negocio (salen en el PDF)</h3>
    <div class="fg"><label class="f">Nombre</label><input class="inp" value="${esc(C.negocio)}" oninput="DB.cfg.negocio=this.value;save()"></div>
@@ -840,7 +842,7 @@ A.wipe=async()=>{if(!await confirmDlg('¿Borrar TODOS los pedidos y clientes de 
 
 q('#topLogo').src=LOGO;
 showLoading();
-if(location.search.includes('mock')){const store={products:{},clients:{},orders:{},meta:{}};window.__store=store;window.CLOUD={listen(on){setTimeout(()=>{['products','clients','orders','meta'].forEach(c=>on(c,Object.entries(store[c]).map(([id,data])=>({type:'added',id,data})),{fromCache:false,local:false,empty:!Object.keys(store[c]).length}))},10)},write(ops){ops.forEach(o=>{if(o.t==='set')store[o.col][o.id]=o.data;else delete store[o.col][o.id]})},login(){},logout(){}};setTimeout(()=>startApp({email:'prueba@local'}),0)}
+if(location.search.includes('mock')){const store={products:{},clients:{},orders:{},meta:{}};window.__store=store;window.CLOUD={listen(on){setTimeout(()=>{['products','clients','orders','meta'].forEach(c=>on(c,Object.entries(store[c]).map(([id,data])=>({type:'added',id,data})),{fromCache:false,local:false,empty:!Object.keys(store[c]).length}))},10)},write(ops){ops.forEach(o=>{if(o.t==='set')store[o.col][o.id]=o.data;else delete store[o.col][o.id]})},login(){},loginClave(){return Promise.reject({code:"auth/invalid-credential"})},logout(){}};setTimeout(()=>startApp({email:'prueba@local'}),0)}
 </script>
 <script type="module">
 if(!location.search.includes('mock')){
@@ -848,7 +850,7 @@ const CFG={apiKey:"AIzaSyB-XwAlRyesbxBvYhjsZO5QvyYnHRW9pKk",authDomain:"roly-ven
 try{
 const V='11.0.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
 const {initializeApp}=await import(B+'firebase-app.js');
-const {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut}=await import(B+'firebase-auth.js');
+const {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut,signInWithEmailAndPassword}=await import(B+'firebase-auth.js');
 const {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,writeBatch}=await import(B+'firebase-firestore.js');
 const app=initializeApp(CFG),auth=getAuth(app);
 const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
@@ -856,6 +858,7 @@ let unsubs=[];
 window.CLOUD={
   async login(){const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
     try{await signInWithPopup(auth,p)}catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e.code))await signInWithRedirect(auth,p);else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')throw e}},
+  loginClave:(e,p)=>signInWithEmailAndPassword(auth,e,p),
   logout:()=>signOut(auth),
   stop(){unsubs.forEach(u=>u());unsubs=[]},
   listen(onSnap,onErr){
