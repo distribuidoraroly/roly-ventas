@@ -371,7 +371,7 @@ const gate=h=>{const g=q('#gate');g.style.display=h?'flex':'none';g.innerHTML=h|
 const gateCard=(inner)=>`<div class="gcard"><img src="${LOGO}" alt="Roly Distribuidora">${inner}</div>`;
 let gateTimer;
 const CLAVE_EMAIL='clave@roly-ventas.firebaseapp.com';
-function showLogin(msg=''){clearTimeout(gateTimer);gate(gateCard(`<h2>Ventas y pedidos</h2><p class="muted">Poné la clave para entrar.</p><form style="width:100%;display:flex;flex-direction:column;gap:10px" onsubmit="event.preventDefault();A.loginClave()"><input type="text" name="username" autocomplete="username" value="${CLAVE_EMAIL}" hidden><input class="inp" id="clave" type="password" autocomplete="current-password" autocapitalize="off" placeholder="Clave" aria-label="Clave" required style="text-align:center"><button class="btn pri big" id="claveBtn">Entrar</button></form>${msg?`<p class="gerr" role="alert">${msg}</p>`:''}<button class="btn ghost sm" onclick="A.login()">Entrar con Google</button>`));const i=q('#clave');if(i)i.focus()}
+function showLogin(msg=''){clearTimeout(gateTimer);gate(gateCard(`<h2>Ventas y pedidos</h2><p class="muted">Poné la clave para entrar.</p><form style="width:100%;display:flex;flex-direction:column;gap:10px" onsubmit="event.preventDefault();A.loginClave()"><input class="inp" id="clave" type="password" autocomplete="off" autocapitalize="off" placeholder="Clave" aria-label="Clave" required style="text-align:center"><button class="btn pri big" id="claveBtn">Entrar</button></form>${msg?`<p class="gerr" role="alert">${msg}</p>`:''}`));const i=q('#clave');if(i)i.focus()}
 A.loginClave=async()=>{const v=q('#clave').value,b=q('#claveBtn');if(!v)return;b.disabled=true;try{await CLOUD.loginClave(CLAVE_EMAIL,v)}catch(e){const c=e.code||'';showLogin(/wrong-password|invalid-credential|user-not-found|invalid-login/.test(c)?'Clave incorrecta.':c==='auth/too-many-requests'?'Demasiados intentos. Esperá unos minutos.':c==='auth/network-request-failed'?'Sin internet. Probá de nuevo.':'No se pudo entrar ('+(c||e.message)+').')}};
 function showLoading(){gate(gateCard(`<p class="muted">Cargando tus datos…</p><div class="spin"></div>`));clearTimeout(gateTimer);gateTimer=setTimeout(()=>{if(!cloudUp)gate(gateCard(`<p class="gerr">No se pudo conectar. Revisá tu internet e intentá de nuevo.</p><button class="btn" onclick="location.reload()">Reintentar</button>`))},12000)}
 A.login=async()=>{try{await CLOUD.login()}catch(e){showLogin('No se pudo entrar ('+(e.code||e.message)+'). Probá de nuevo.')}};
@@ -850,9 +850,9 @@ const CFG={apiKey:"AIzaSyB-XwAlRyesbxBvYhjsZO5QvyYnHRW9pKk",authDomain:"roly-ven
 try{
 const V='11.0.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
 const {initializeApp}=await import(B+'firebase-app.js');
-const {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut,signInWithEmailAndPassword}=await import(B+'firebase-auth.js');
+const {initializeAuth,inMemoryPersistence,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut,signInWithEmailAndPassword}=await import(B+'firebase-auth.js');
 const {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,writeBatch}=await import(B+'firebase-firestore.js');
-const app=initializeApp(CFG),auth=getAuth(app);
+const app=initializeApp(CFG),auth=initializeAuth(app,{persistence:inMemoryPersistence});
 const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 let unsubs=[];
 window.CLOUD={
