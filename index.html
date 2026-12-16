@@ -78,8 +78,16 @@ label.f{display:block;font-size:12px;color:var(--muted);font-weight:600;text-tra
 .bigtabs button b{font-family:var(--font-head);font-size:17px;color:var(--text)}
 .bigtabs button span{font-weight:700;font-size:13px}
 .bigtabs button small{font-size:11px;opacity:.8}
-.bigtabs button.on{background:var(--orange);color:#1a0e04;border-color:var(--orange)}
-.bigtabs button.on b{color:#1a0e04}
+.bigtabs button.ab{border:2px solid #f47321;background:#fff0e3}
+.bigtabs button.ce{border:2px solid #14734a;background:#e6f4ec}
+.bigtabs button.on.ab{background:#f47321;color:#1a0e04}
+.bigtabs button.on.ab b{color:#1a0e04}
+.bigtabs button.on.ce{background:#14734a;color:#fff}
+.bigtabs button.on.ce b{color:#fff}
+.badge.open{background:#f47321;color:#1a0e04}
+.badge.closed{background:#14734a;color:#fff}
+.tbl tr.ab td:first-child{box-shadow:inset 5px 0 0 #f47321}
+.tbl tr.ce td:first-child{box-shadow:inset 5px 0 0 #14734a}
 .tbl td.acts{white-space:nowrap;text-align:right}
 .tbl td.acts .btn{margin-left:6px}
 .seg{display:inline-flex;background:var(--bg);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:3px}
@@ -226,6 +234,9 @@ label.f{display:block;font-size:12px;color:var(--muted);font-weight:600;text-tra
  .tbl.stack thead{display:none}
  .tbl.stack tr{display:block;border-bottom:1px solid var(--border);padding:10px 0}
  .tbl.stack td{display:flex;justify-content:space-between;border:0;padding:3px 4px}
+ .tbl.stack tr.ab,.tbl.stack tr.ce{border-left:5px solid #f47321;padding-left:8px;margin:6px 0}
+ .tbl.stack tr.ce{border-left-color:#14734a}
+ .tbl.stack tr.ab td:first-child,.tbl.stack tr.ce td:first-child{box-shadow:none}
  .tbl.stack td.nosaldo{display:none}
  .tbl.stack td::before{content:attr(data-l);color:var(--muted);font-size:12px}
  .row2{grid-template-columns:1fr}
@@ -578,7 +589,7 @@ function renderCart(){
   const cl=d.clientId?getClient(d.clientId):null,debt=cl?clientDebt(cl.id,d.id):0;
   el.innerHTML=`
   <div class="cart-h"><h3>${d.id?'Pedido '+numStr(d):'Pedido actual'}</h3>
-   <div style="display:flex;gap:8px;align-items:center"><span class="badge ${d.tipo==='venta'?'ok':'warn'}">${d.tipo==='venta'?'Venta cerrada':'Pedido abierto'}</span>
+   <div style="display:flex;gap:8px;align-items:center"><span class="badge ${d.tipo==='venta'?'closed':'open'}">${d.tipo==='venta'?'Venta cerrada':'Pedido abierto'}</span>
    <button class="btn ghost sm xclose" onclick="A.openCart(false)" aria-label="Cerrar">${ic('x')}</button></div></div>
   ${d.id&&d.tipo==='venta'?'<div class="payinfo warn" style="margin-bottom:10px">Estás corrigiendo una venta cerrada. Quitá o cambiá ítems y tocá Guardar cambios: el total y la deuda se recalculan.</div>':''}
   <button class="cliBtn" onclick="A.pickClient()">${ic('user')}<div><b>${cl?esc(cl.nombre):'Consumidor final'}</b><small>${cl?(debt>0?'Debe '+money(debt):'Al día')+(cl.tel?' · '+esc(cl.tel):''):'Tocá para elegir o crear un cliente'}</small></div></button>
@@ -675,7 +686,7 @@ function vPedidos(){
   const cnt=k=>k==='todos'?T.length:k==='deuda'?T.filter(x=>x.t.saldo>0).length:T.filter(x=>statusOf(x.t)===k).length;
   const tot=L=>money(L.reduce((a,o)=>a+totals(o).total,0));
   q('#app').innerHTML=`<div class="ph"><div><h1>Pedidos y ventas</h1><p>${ab.length} abiertos · ${ce.length} cerrados</p></div><button class="btn pri" onclick="A.go('nuevo')">${ic('plus')}Nuevo pedido</button></div>
-  <div class="bigtabs"><button class="${ui.ftipo==='pedido'?'on':''}" onclick="ui.ftipo='pedido';ui.fest='todos';vPedidos()"><b>Abiertos</b><span>${ab.length} · ${tot(ab)}</span><small>Podés seguir agregándoles cosas</small></button><button class="${ui.ftipo==='venta'?'on':''}" onclick="ui.ftipo='venta';ui.fest='todos';vPedidos()"><b>Cerrados</b><span>${ce.length} · ${tot(ce)}</span><small>Ventas ya cerradas (se pueden corregir)</small></button></div>
+  <div class="bigtabs"><button class="ce ${ui.ftipo==='venta'?'on':''}" onclick="ui.ftipo='venta';ui.fest='todos';vPedidos()"><b>Cerrados</b><span>${ce.length} · ${tot(ce)}</span><small>Ventas ya cerradas (se pueden corregir)</small></button><button class="ab ${ui.ftipo==='pedido'?'on':''}" onclick="ui.ftipo='pedido';ui.fest='todos';vPedidos()"><b>Abiertos</b><span>${ab.length} · ${tot(ab)}</span><small>Podés seguir agregándoles cosas</small></button></div>
   <div class="toolbar"><div class="searchbox">${ic('search')}<input class="inp" placeholder="Buscar por cliente o número…" value="${esc(ui.fq)}" oninput="ui.fq=this.value;listPedidos()"></div></div>
   <div class="chips" style="margin-bottom:14px">${[['todos','Todos'],['deuda','Con saldo pendiente']].map(([k,l])=>`<button class="chip ${ui.fest===k?'on':''}" onclick="ui.fest='${k}';vPedidos()">${l} · ${cnt(k)}</button>`).join('')}</div>
   <div class="card" style="padding:6px 8px" id="plistOrders"></div>`;
@@ -687,13 +698,13 @@ function listPedidos(){
     if(x.o.tipo!==ui.ftipo)return false;
     if(ui.fest==='deuda'&&x.t.saldo<=0)return false;
         if(s&&!(cliName(x.o).toLowerCase().includes(s)||numStr(x.o).includes(s.replace('#',''))))return false;return true}).sort((a,b)=>b.o.createdAt-a.o.createdAt);
-  q('#plistOrders').innerHTML=L.length?`<table class="tbl stack"><thead><tr><th>N°</th><th>Fecha</th><th>Cliente</th><th>Tipo</th><th class="r">Total</th><th class="r">Saldo pendiente</th><th></th></tr></thead><tbody>${L.map(({o,t})=>`<tr class="click" onclick="A.openOrder(${o.id})"><td data-l="N°"><b>${numStr(o)}</b></td><td data-l="Fecha">${fmtDate(fv(o))}</td><td data-l="Cliente">${esc(cliName(o))}</td><td data-l="Tipo">${o.tipo==='venta'?'<span class="badge ok">Venta</span>':'<span class="badge warn">Pedido abierto</span>'}</td><td class="r num" data-l="Total"><b>${money(t.total)}</b></td><td class="r num ${t.saldo>0?'':'nosaldo'}" data-l="Saldo pendiente" style="${t.saldo>0?'color:var(--danger);font-weight:700':''}">${t.saldo>0?money(t.saldo):'—'}</td><td data-l="" class="acts" onclick="event.stopPropagation()">${o.tipo==='pedido'?`<button class="btn sm pri" onclick="A.closeOrder(${o.id})">Cerrar</button>`:''}<button class="btn sm" onclick="A.editOrder(${o.id})" aria-label="Editar">${ic('edit')}</button><button class="btn sm danger" onclick="A.delOrder(${o.id})" aria-label="Eliminar">${ic('trash')}</button></td></tr>`).join('')}</tbody></table>`:`<div class="empty">${ic('list')}<div>${ui.ftipo==='pedido'?'No hay pedidos abiertos':'No hay ventas cerradas'}${ui.fq||ui.fest!=='todos'?' con ese filtro':''}</div></div>`;
+  q('#plistOrders').innerHTML=L.length?`<table class="tbl stack"><thead><tr><th>N°</th><th>Fecha</th><th>Cliente</th><th>Tipo</th><th class="r">Total</th><th class="r">Saldo pendiente</th><th></th></tr></thead><tbody>${L.map(({o,t})=>`<tr class="click ${o.tipo==='venta'?'ce':'ab'}" onclick="A.openOrder(${o.id})"><td data-l="N°"><b>${numStr(o)}</b></td><td data-l="Fecha">${fmtDate(fv(o))}</td><td data-l="Cliente">${esc(cliName(o))}</td><td data-l="Tipo">${o.tipo==='venta'?'<span class="badge closed">Cerrado</span>':'<span class="badge open">Abierto</span>'}</td><td class="r num" data-l="Total"><b>${money(t.total)}</b></td><td class="r num ${t.saldo>0?'':'nosaldo'}" data-l="Saldo pendiente" style="${t.saldo>0?'color:var(--danger);font-weight:700':''}">${t.saldo>0?money(t.saldo):'—'}</td><td data-l="" class="acts" onclick="event.stopPropagation()">${o.tipo==='pedido'?`<button class="btn sm pri" onclick="A.closeOrder(${o.id})">Cerrar</button>`:''}<button class="btn sm" onclick="A.editOrder(${o.id})" aria-label="Editar">${ic('edit')}</button><button class="btn sm danger" onclick="A.delOrder(${o.id})" aria-label="Eliminar">${ic('trash')}</button></td></tr>`).join('')}</tbody></table>`:`<div class="empty">${ic('list')}<div>${ui.ftipo==='pedido'?'No hay pedidos abiertos':'No hay ventas cerradas'}${ui.fq||ui.fest!=='todos'?' con ese filtro':''}</div></div>`;
 }
 A.openOrder=id=>{
   const o=getOrder(id);if(!o)return;const t=totals(o),st=statusOf(t),cl=getClient(o.clientId);
   const msg=`Hola ${cliName(o)}! Te paso el detalle de tu ${o.tipo==='venta'?'compra':'pedido'} ${numStr(o)} de ${DB.cfg.negocio}: total ${money(t.total)}${t.saldo>0?`, incluye saldo pendiente de ${money(t.saldo)}`:''}. ¡Gracias!`;
   modal(`<div class="mh"><div><h2>${o.tipo==='venta'?'Venta':'Pedido'} ${numStr(o)}</h2><p class="muted">${fmtDate(o.fecha)} · ${esc(cliName(o))}</p></div><button class="btn ghost sm" onclick="closeModal()">${ic('x')}</button></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${stBadge(st)}${o.tipo==='pedido'?`<span class="badge warn">Pedido abierto</span><span class="badge neu">Entrega ${o.entrega?fmtDate(o.entrega):'sin fecha'}</span>`:`<span class="badge ok">Venta cerrada ${fmtDate(fv(o))}</span>`}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${stBadge(st)}${o.tipo==='pedido'?`<span class="badge open">Pedido abierto</span><span class="badge neu">Entrega ${o.entrega?fmtDate(o.entrega):'sin fecha'}</span>`:`<span class="badge ok">Venta cerrada ${fmtDate(fv(o))}</span>`}</div>
   <div class="card" style="padding:4px 14px;margin-bottom:14px">${o.items.map(i=>`<div class="li" style="cursor:default"><div style="min-width:0"><div class="t" style="font-weight:500">${esc(i.nombre)}</div><div class="s">${fmtQty(i)} × ${money(i.precio)}${i.porPeso?'/kg':''}${i.desc?` · −${i.desc}%`:''}</div></div><div class="r"><b class="num">${money(lineTotal(i))}</b></div></div>`).join('')}</div>
   <div class="sumbox" style="border:0;padding:0"><div class="sumrow"><span>Subtotal</span><span class="num">${money(t.sub)}</span></div>${t.d?`<div class="sumrow"><span>Descuento</span><span class="num">− ${money(t.d)}</span></div>`:''}<div class="sumrow tot"><span>Total</span><span class="num">${money(t.total)}</span></div>${t.ant?`<div class="sumrow"><span>Incluye saldo anterior</span><span class="num">${money(t.ant)}</span></div>${t.cob?`<div class="sumrow"><span>Cobrado del saldo</span><span class="num" style="color:var(--success)">${money(t.cob)}</span></div>`:''}${t.saldo>0?`<div class="sumrow" style="font-weight:700;color:var(--danger)"><span>Saldo pendiente</span><span class="num">${money(t.saldo)}</span></div>`:''}`:''}</div>
   ${o.payments.length?`<h3 style="margin:16px 0 4px;font-size:14px">Pagos registrados</h3>${o.payments.map(p=>`<div class="li" style="cursor:default;padding:7px 0"><div><div class="t" style="font-weight:500">${money(p.monto)}</div><div class="s">${fmtDate(p.fecha)} · ${esc(p.metodo)}</div></div><div class="r"><button class="btn ghost sm" onclick="A.rmPay(${o.id},${p.id})" aria-label="Quitar pago">${ic('trash')}</button></div></div>`).join('')}`:''}
