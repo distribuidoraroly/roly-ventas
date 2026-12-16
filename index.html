@@ -126,13 +126,17 @@ label.f{display:block;font-size:12px;color:var(--muted);font-weight:600;text-tra
 .builder>*{min-width:0}
 .builder{display:grid;grid-template-columns:minmax(0,1fr) clamp(500px,45vw,700px);gap:20px;align-items:start}
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:14px}
-.pcard{display:flex;align-items:center;gap:12px;padding:10px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);text-align:left;position:relative;transition:.15s;width:100%}
+.pcard{display:flex;align-items:center;gap:12px;padding:10px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);text-align:left;position:relative;transition:.15s;width:100%;cursor:pointer}
 .pcard:hover{border-color:var(--orange)}
-.pcard:active{transform:scale(.98)}
+.pcard:active:not(:has(.qb:active)){transform:scale(.98)}
+.pcard.in{border-color:var(--orange);padding-top:24px}
 .pcard .n{font-weight:600;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pcard .p{color:var(--accent);font-weight:700;font-size:14px;margin-top:2px}
 .pcard .p s{color:var(--muted);font-weight:400;font-size:12px;margin-left:4px}
-.pcard .qb{position:absolute;top:-7px;right:-7px;background:var(--orange);color:#1a0e04;font-size:11px;font-weight:800;min-width:24px;height:24px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.pcard .qb{position:absolute;top:-9px;right:-6px;display:flex;align-items:center;background:var(--orange);color:#1a0e04;border-radius:99px;height:34px;box-shadow:0 2px 8px rgba(120,55,0,.28);cursor:default}
+.pcard .qb button{width:36px;height:34px;font-size:21px;font-weight:700;color:#1a0e04;border-radius:99px}
+.pcard .qb button:hover{background:rgba(255,255,255,.35)}
+.pcard .qb b{min-width:22px;text-align:center;font-size:14px;font-weight:800;white-space:nowrap}
 .pcard.out{opacity:.55}
 .tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--bg3);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-left:6px;vertical-align:middle}
 .tag.kg{background:rgba(240,112,32,.14);color:var(--accent)}
@@ -548,9 +552,10 @@ function renderCat(){
   const list=DB.products.filter(p=>(ui.cat==='todos'||p.cat===ui.cat)&&(!s||p.nombre.toLowerCase().includes(s))).sort(byName);
   const inCart={};ui.draft.items.forEach(i=>{inCart[i.pid]=(inCart[i.pid]||0)+i.qty});
   q('#plist').innerHTML=list.length?list.map(p=>{const c=inCart[p.id];const pr=p.dto?Math.round(p.precio*(1-p.dto/100)):p.precio;
-   return`<button class="pcard ${p.sinStock?'out':''}" onclick="A.addProduct(${p.id})">${thumbSafe(p)}<div style="min-width:0"><div class="n">${esc(p.nombre)}</div><div class="p num">${money(pr)}${p.porPeso?' /kg':''}${p.dto?`<s>${money(p.precio)}</s>`:''}${p.sinStock?'<span class="tag">sin stock</span>':''}${p.porPeso?'<span class="tag kg">por kg</span>':''}</div></div>${c?`<span class="qb">${p.porPeso?fmtKg(c):c}</span>`:''}</button>`}).join(''):'<div class="empty" style="grid-column:1/-1">No hay productos con ese filtro</div>';
+   return`<div role="button" tabindex="0" class="pcard ${p.sinStock?'out':''} ${c?'in':''}" onclick="A.addProduct(${p.id})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();A.addProduct(${p.id})}">${thumbSafe(p)}<div style="min-width:0"><div class="n">${esc(p.nombre)}</div><div class="p num">${money(pr)}${p.porPeso?' /kg':''}${p.dto?`<s>${money(p.precio)}</s>`:''}${p.sinStock?'<span class="tag">sin stock</span>':''}${p.porPeso?'<span class="tag kg">por kg</span>':''}</div></div>${c?`<span class="qb" onclick="event.stopPropagation()"><button type="button" aria-label="Quitar" onclick="A.bump(${p.id},-1)">−</button><b>${p.porPeso?fmtKg(c):c}</b><button type="button" aria-label="Agregar" onclick="A.bump(${p.id},1)">+</button></span>`:''}</div>`}).join(''):'<div class="empty" style="grid-column:1/-1">No hay productos con ese filtro</div>';
 }
 A.addProduct=pid=>{const p=DB.products.find(x=>x.id===pid);if(p.porPeso)return A.askKg(pid);addItem(p,1)};
+A.bump=(pid,n)=>{const it=ui.draft.items,k=it.map(i=>i.pid).lastIndexOf(pid);if(k<0)return;const i=it[k];i.qty=i.porPeso?+(i.qty+n*.25).toFixed(3):i.qty+n;if(i.qty<=0)it.splice(k,1);renderCat();renderCart()};
 function addItem(p,qty){
   const d=ui.draft,desc=p.dto||0;
   const ex=d.items.find(i=>i.pid===p.id&&i.precio===p.precio&&i.desc===desc);
